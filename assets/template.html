@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课件标题</title>
+<style>
+
+  :root{
+    --blue:#2B6CFF; --purple:#7C4DFF; --orange:#FF7A1A;
+    --ink:#161A2B; --ink2:#5A6472; --ink3:#98A1B0;
+    --line:#E4E8F0; --card:#F5F7FB; --phbg:#F7F9FC;
+    --blue-bg:#EAF1FF; --purple-bg:#F1EBFF; --orange-bg:#FFF1E6;
+    --blue-line:#C6D9FF; --orange-line:#FFD9B8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden}
+  body{background:#0e1420;font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+       -webkit-font-smoothing:antialiased;color:var(--ink)}
+  .viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:64px}
+  .stage{position:relative;width:1280px;height:720px;transform-origin:center center;flex:none}
+  .slide{position:absolute;inset:0;background:#fff;border-radius:14px;overflow:hidden;
+         opacity:0;visibility:hidden;transition:opacity .28s ease, visibility .28s}
+  .slide.active{opacity:1;visibility:visible;z-index:2}
+
+  /* ===== 页眉 ===== */
+  .page-head{position:absolute;top:0;left:0;right:0;padding:30px 56px 0;display:flex;
+             justify-content:space-between;align-items:center}
+  .crumb{font-size:14px;font-weight:600;color:var(--blue)}
+  .page-no{font-size:13px;color:var(--ink3)}
+  .head-line{position:absolute;top:62px;left:56px;right:56px;height:1px;background:var(--line)}
+
+  /* ===== 内容区 ===== */
+  .body{position:absolute;top:92px;left:56px;right:56px;bottom:40px;display:flex;flex-direction:column}
+  .page-title{font-size:36px;font-weight:700;color:var(--ink);line-height:1.15}
+  .page-sub{font-size:16px;color:var(--ink2);margin-top:8px}
+
+  /* ===== 卡片 ===== */
+  .grid{display:grid;gap:16px}
+  .grid-2{grid-template-columns:1fr 1fr}
+  .grid-3{grid-template-columns:1fr 1fr 1fr}
+  .grid-4{grid-template-columns:1fr 1fr 1fr 1fr}
+  .grid-5{grid-template-columns:repeat(5,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;
+        display:flex;flex-direction:column;justify-content:center}
+  .card .c-tag{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin-bottom:10px}
+  .card .dot{width:9px;height:9px;border-radius:2px;flex:none}
+  .card .c-h{font-size:21px;font-weight:700;color:var(--ink);margin-bottom:7px;line-height:1.25}
+  .card .c-d{font-size:15px;color:var(--ink2);line-height:1.55}
+
+  /* ===== 表格 ===== */
+  .tbl{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .tbl .row{display:grid}
+  .tbl .row>div{padding:11px 16px;display:flex;align-items:center;font-size:14px;color:var(--ink)}
+  .tbl .row.head>div{background:var(--card);color:var(--ink2);font-weight:600;font-size:13px}
+  .tbl .row:not(.head)>div{border-top:1px solid var(--line)}
+  .tbl .row.hl>div{background:var(--blue-bg);border-top:1px solid var(--blue-line)}
+  .tbl .row.hl>div:first-child{border-left:3px solid var(--blue);color:var(--blue);font-weight:600}
+  .tbl .row .k{color:var(--ink);font-weight:600}
+  .tbl .row .m{color:var(--ink2)}
+  .tbl .row .b{color:var(--blue);font-weight:600}
+  .tbl .row .o{color:var(--orange);font-weight:600}
+
+  /* ===== 提示条 ===== */
+  .tip{display:flex;align-items:center;gap:12px;border-radius:10px;padding:10px 16px;margin-top:14px}
+  .tip.blue{background:var(--blue-bg);border:1px solid var(--blue-line)}
+  .tip.orange{background:var(--orange-bg);border:1px solid var(--orange-line)}
+  .tip .tip-dot{width:12px;height:12px;border-radius:50%;flex:none}
+  .tip .tip-txt{font-size:14px;color:var(--ink);line-height:1.45}
+  .tip .tip-txt b{color:var(--ink)}
+
+  /* ===== 图片占位 ===== */
+  .ph{border:1.5px dashed #C6D2E8;border-radius:12px;background:var(--phbg);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--ink3)}
+  .ph .ph-t{font-size:14px}
+  .ph .ph-s{font-size:12px}
+
+  /* ===== 步骤 ===== */
+  .steps{display:flex;flex-direction:column;gap:14px}
+  .step{display:flex;gap:14px;align-items:flex-start}
+  .step .num{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;
+             justify-content:center;font-size:15px;font-weight:700;color:#fff}
+  .step .s-bd{font-size:15px;line-height:1.55}
+  .step .s-bd b{color:var(--ink)}
+
+  /* ===== 封面 ===== */
+  .cover{background:#fff}
+  .cover .c-tag{font-size:16px;font-weight:600;color:var(--blue);letter-spacing:2px}
+  .cover .c-title{font-size:50px;font-weight:800;color:var(--ink);line-height:1.15}
+  .cover .c-title .hl{color:var(--blue)}
+  .cover .c-sub{font-size:19px;color:var(--ink2);line-height:1.6}
+  .cover .c-bar{width:56px;height:4px;background:var(--blue);border-radius:2px;margin-top:4px}
+  .cover-img{position:absolute;left:0;right:0;bottom:0;height:55%}
+  .cover-img img{width:100%;height:100%;object-fit:cover;display:block}
+  .brand-bar{position:absolute;left:0;right:0;bottom:0;height:3px;display:flex;z-index:3}
+  .brand-bar span{flex:1}
+  .brand-bar .s1{background:var(--blue)}.brand-bar .s2{background:var(--purple)}.brand-bar .s3{background:var(--orange)}
+
+  /* ===== 封面2（文字+右侧图，图片不裁剪） ===== */
+  .cover2 .body{position:absolute;left:56px;right:56px;top:72px;bottom:34px}
+  .cover2 .c-img{display:flex;align-items:center;justify-content:center}
+  .cover2 .c-img img{width:100%;height:100%;object-fit:contain;display:block}
+
+  /* ===== iframe ===== */
+  .field3d{width:100%;height:100%;border:1px solid var(--line);border-radius:12px;background:#eef1f6}
+
+  /* ===== 时间轴（纵向） ===== */
+  .tl{position:relative}
+  .tl::before{content:'';position:absolute;left:15px;top:10px;bottom:12px;width:2px;background:var(--line)}
+  .tl-item{position:relative;padding-left:52px;padding-bottom:16px}
+  .tl-item:last-child{padding-bottom:0}
+  .tl-dot{position:absolute;left:7px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--blue)}
+  .tl-item:nth-child(2) .tl-dot{border-color:var(--purple)}
+  .tl-item:nth-child(3) .tl-dot{border-color:var(--orange)}
+  .tl-year{font-size:15px;font-weight:700;color:var(--blue)}
+  .tl-item:nth-child(2) .tl-year{color:var(--purple)}
+  .tl-item:nth-child(3) .tl-year{color:var(--orange)}
+  .tl-title{font-size:18px;font-weight:700;color:var(--ink);margin:3px 0 4px;line-height:1.3}
+  .tl-desc{font-size:14px;color:var(--ink2);line-height:1.5}
+
+  /* ===== 横向时间轴 ===== */
+  .htl{display:flex;position:relative;flex:1;min-height:0}
+  .htl::before{content:'';position:absolute;left:12.5%;right:12.5%;top:50%;height:2px;background:var(--line);transform:translateY(-1px)}
+  .htl-node{flex:1;position:relative;text-align:center;padding:0 48px;min-width:0}
+  .htl-ill{position:absolute;left:50%;transform:translateX(-50%);top:calc(50% - 156px);width:118px;height:118px;
+           border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 2px 10px rgba(13,18,32,.07)}
+  .htl-ill img{width:100%;height:100%;object-fit:cover;display:block}
+  .htl-dot{width:44px;height:44px;border-radius:50%;background:#fff;border:3px solid var(--blue);
+           display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--blue);
+           position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2}
+  .htl-node:nth-child(2) .htl-dot{border-color:var(--purple);color:var(--purple)}
+  .htl-node:nth-child(3) .htl-dot{border-color:var(--orange);color:var(--orange)}
+  .htl-node:nth-child(4) .htl-dot{border-color:var(--blue);color:var(--blue)}
+  .htl-title{font-size:18px;font-weight:700;color:var(--ink);position:absolute;top:calc(50% + 30px);left:0;right:0}
+  .htl-tag{font-size:12px;font-weight:600;color:var(--ink3);position:absolute;top:calc(50% + 60px);left:0;right:0}
+  .htl-desc{font-size:13.5px;color:var(--ink2);line-height:1.6;position:absolute;top:calc(50% + 82px);left:48px;right:48px;text-align:left}
+
+  /* ===== 流程图 ===== */
+  .flow{display:flex;align-items:stretch}
+  .flow-node{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;text-align:center}
+  .flow-num{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;
+            font-weight:700;align-items:center;justify-content:center;margin-bottom:8px;font-size:14px}
+  .flow-node:nth-child(3) .flow-num{background:var(--purple)}
+  .flow-node:nth-child(5) .flow-num{background:var(--orange)}
+  .flow-title{font-size:17px;font-weight:700;color:var(--ink);margin-bottom:6px}
+  .flow-desc{font-size:13px;color:var(--ink2);line-height:1.5}
+  .flow-arrow{display:flex;align-items:center;padding:0 10px;color:var(--ink3);font-size:22px;font-weight:700;flex:none}
+
+  /* ===== 带背景图的卡片 ===== */
+  .bgcard{position:relative;border-radius:12px;overflow:hidden;background-size:cover;background-position:center;min-height:0}
+  .bgcard .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,18,32,.05) 30%,rgba(13,18,32,.88) 100%)}
+  .bgcard .bd{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:16px 16px 14px;display:flex;flex-direction:column}
+  .bgcard .nm{font-size:21px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;order:2}
+  .bgcard .nm .dot{width:9px;height:9px;border-radius:2px;flex:none}
+  .bgcard .ds{font-size:12.5px;color:rgba(255,255,255,.94);line-height:1.5;order:1}
+
+  /* ===== 历史时间轴卡片（图文横排） ===== */
+  .hist{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);min-height:0}
+  .hist img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .hist .h-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:14px 16px 13px;
+               background:linear-gradient(0deg,rgba(13,18,32,.92) 12%,rgba(13,18,32,.42) 72%,rgba(13,18,32,0) 100%)}
+  .hist .h-yr{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#fff;
+              background:rgba(255,255,255,.18);border-radius:6px;padding:3px 9px}
+  .hist .h-yr .d{width:7px;height:7px;border-radius:50%;flex:none}
+  .hist .h-tt{font-size:16.5px;font-weight:700;color:#fff;margin-top:9px;line-height:1.3;min-height:43px}
+  .hist .h-dd{font-size:12px;color:rgba(255,255,255,.88);line-height:1.5;margin-top:4px;min-height:36px}
+
+  /* ===== 卡片顶部对齐（多卡文字对齐用） ===== */
+  .card-top{justify-content:flex-start}
+
+  /* ===== 导航 / 控制条 ===== */
+  .nav-arrow{position:fixed;top:50%;transform:translateY(-50%);z-index:50;width:46px;height:46px;
+             border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(20,30,48,.55);
+             color:#e8eef7;display:flex;align-items:center;justify-content:center;cursor:pointer;
+             transition:background .15s}
+  .nav-arrow:hover{background:rgba(43,108,255,.75)}
+  .nav-arrow.prev{left:22px}.nav-arrow.next{right:22px}
+  .footer{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0 26px 20px;display:flex;
+          flex-direction:column;gap:10px;pointer-events:none}
+  .progress{width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+  .progress-fill{height:100%;background:var(--blue);border-radius:2px;transition:width .28s ease}
+  .footer-meta{display:flex;align-items:center;justify-content:space-between;pointer-events:auto}
+  .page-ind{font-size:13px;color:#9fb0c7;font-variant-numeric:tabular-nums}
+  .toc-btn{border:1px solid rgba(255,255,255,.2);background:rgba(20,30,48,.55);color:#e8eef7;
+           font-size:13px;border-radius:8px;padding:7px 14px;cursor:pointer}
+  .toc-btn:hover{background:rgba(43,108,255,.75)}
+
+  /* ===== 目录 ===== */
+  .toc{position:fixed;inset:0;z-index:60;background:rgba(10,15,26,.72);display:none;
+       align-items:center;justify-content:center}
+  .toc.open{display:flex}
+  .toc-panel{width:min(760px,90vw);max-height:82vh;overflow:auto;background:#fff;border-radius:14px;padding:28px}
+  .toc-panel h3{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:4px}
+  .toc-panel .toc-sub{font-size:13px;color:var(--ink2);margin-bottom:18px}
+  .toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .toc-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;
+            font-size:14px;color:var(--ink);border:1px solid transparent}
+  .toc-item:hover{background:var(--blue-bg)}
+  .toc-item.cur{background:var(--blue-bg);border-color:var(--blue-line);color:var(--blue);font-weight:600}
+  .toc-item .n{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums;flex:none}
+  .toc-item.cur .n{color:var(--blue)}
+  .toc-divider{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:14px 0 2px;
+               font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:2px}
+  .toc-divider::before,.toc-divider::after{content:'';flex:1;height:1px;background:var(--line)}
+  .toc-divider span{flex:none}
+  .toc-close{margin-top:16px;text-align:right}
+  .toc-close button{border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;
+                    border-radius:8px;padding:7px 16px;cursor:pointer}
+  .toc-close button:hover{border-color:var(--blue);color:var(--blue)}
+
+  .muted{color:var(--ink2)}
+  .small{font-size:13px}
+  .tag-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;
+            border-radius:6px}
+  .tag-chip.b{background:var(--blue-bg);color:var(--blue)}
+  .tag-chip.p{background:var(--purple-bg);color:var(--purple)}
+  .tag-chip.o{background:var(--orange-bg);color:var(--orange)}
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="stage" id="stage">
+    <!-- ============ 第1页 封面 ============ -->
+    <section class="slide cover active">
+      <div style="position:absolute;top:66px;left:80px;right:80px;z-index:2">
+        <div class="c-tag">CHAPTER 01 · 章节名</div>
+        <div class="c-title" style="margin-top:26px">主标题<span class="hl">关键词</span></div>
+        <div class="c-sub" style="margin-top:20px">一句副标题。</div>
+        <div class="c-bar" style="margin-top:26px"></div>
+      </div>
+      <div class="cover-img"><img src="PLACEHOLDER:封面图.jpg" alt=""></div>
+      <div class="brand-bar"><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
+    </section>
+
+    <!-- ============ 第2页 内容示例 ============ -->
+    <section class="slide">
+      <header class="page-head"><span class="crumb">01 · 章节名</span><span class="page-no">1.1 小节 · 02 / NN</span></header>
+      <div class="head-line"></div>
+      <div class="body">
+        <h2 class="page-title">页面标题</h2>
+        <p class="page-sub">副标题</p>
+        <div class="grid grid-3" style="margin-top:20px;flex:1;min-height:0">
+          <div class="card"><div class="c-tag"><span class="dot" style="background:var(--blue)"></span>标签</div><div class="c-h">小标题</div><div class="c-d">描述文字。</div></div>
+          <div class="card"><div class="c-tag"><span class="dot" style="background:var(--purple)"></span>标签</div><div class="c-h">小标题</div><div class="c-d">描述文字。</div></div>
+          <div class="card"><div class="c-tag"><span class="dot" style="background:var(--orange)"></span>标签</div><div class="c-h">小标题</div><div class="c-d">描述文字。</div></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+<!-- 导航箭头 -->
+<button class="nav-arrow prev" id="btnPrev" aria-label="上一页"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 5 L8 12 L15 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button class="nav-arrow next" id="btnNext" aria-label="下一页"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 5 L16 12 L9 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+<!-- 底部控制 -->
+<div class="footer">
+  <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="footer-meta">
+    <span class="page-ind" id="pageInd">01 / 21</span>
+    <button class="toc-btn" id="btnToc">目录</button>
+  </div>
+</div>
+
+<!-- 目录 -->
+<div class="toc" id="toc">
+  <div class="toc-panel">
+    <h3>目录</h3>
+    <p class="toc-sub" id="tocSub">点击跳转</p>
+    <div class="toc-grid" id="tocGrid"></div>
+    <div class="toc-close"><button id="btnTocClose">关闭</button></div>
+  </div>
+</div>
+
+<script>
+
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var cur = 0;
+  var stage = document.getElementById('stage');
+  var progressFill = document.getElementById('progressFill');
+  var pageInd = document.getElementById('pageInd');
+  var toc = document.getElementById('toc');
+  var tocGrid = document.getElementById('tocGrid');
+
+  var tocNames = ['封面','第2页','第3页']; // TODO: 按实际页数填写每页目录名
+
+  function pad(n){ return (n<10?'0':'')+n; }
+
+  document.getElementById('tocSub').textContent = '共 ' + total + ' 页 · 点击跳转';
+
+  function goTo(i){
+    if(i<0) i=0; if(i>=total) i=total-1;
+    if(i===cur && slides[i].classList.contains('active')) return;
+    slides.forEach(function(s,idx){ s.classList.toggle('active', idx===i); });
+    cur = i;
+    progressFill.style.width = ((cur+1)/total*100) + '%';
+    pageInd.textContent = pad(cur+1) + ' / ' + pad(total);
+    renderToc();
+  }
+  function next(){ goTo(cur+1); }
+  function prev(){ goTo(cur-1); }
+
+  function renderToc(){
+    var items = tocGrid.querySelectorAll('.toc-item');
+    items.forEach(function(el,idx){ el.classList.toggle('cur', idx===cur); });
+  }
+  function buildToc(){
+    var chapterDivider = {}; // TODO: 如 {7:'第二章', 13:'第三章'} 在对应页前插入章节分割线
+    tocNames.forEach(function(name,idx){
+      if(chapterDivider[idx]){
+        var dv = document.createElement('div');
+        dv.className = 'toc-divider';
+        dv.innerHTML = '<span>'+chapterDivider[idx]+'</span>';
+        tocGrid.appendChild(dv);
+      }
+      var d = document.createElement('div');
+      d.className = 'toc-item';
+      d.innerHTML = '<span class="n">'+pad(idx+1)+'</span><span>'+name+'</span>';
+      d.addEventListener('click', function(){ goTo(idx); toc.classList.remove('open'); });
+      tocGrid.appendChild(d);
+    });
+  }
+  buildToc();
+
+  function fit(){
+    var w = window.innerWidth, h = window.innerHeight;
+    var scale = Math.min(w/1280, (h-64)/720);
+    stage.style.transform = 'scale('+scale+')';
+  }
+  window.addEventListener('resize', fit);
+
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnToc').addEventListener('click', function(){ toc.classList.add('open'); });
+  document.getElementById('btnTocClose').addEventListener('click', function(){ toc.classList.remove('open'); });
+  toc.addEventListener('click', function(e){ if(e.target===toc) toc.classList.remove('open'); });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target && (e.target.tagName==='IFRAME')) return;
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){
+      e.preventDefault(); next();
+    } else if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){
+      e.preventDefault(); prev();
+    } else if(e.key==='Home'){ e.preventDefault(); goTo(0); }
+    else if(e.key==='End'){ e.preventDefault(); goTo(total-1); }
+    else if(e.key==='Escape'){ toc.classList.remove('open'); }
+  });
+
+  // 触摸滑动翻页
+  var touchX=0, touchY=0;
+  document.addEventListener('touchstart', function(e){ touchX=e.touches[0].clientX; touchY=e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    var dx=e.changedTouches[0].clientX-touchX, dy=e.changedTouches[0].clientY-touchY;
+    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)){ if(dx<0) next(); else prev(); }
+  }, {passive:true});
+
+  goTo(0);
+  fit();
+})();
+</script>
+</body>
+</html>
